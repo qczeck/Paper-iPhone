@@ -79,33 +79,42 @@ struct HomeView: View {
     private var modulesGrid: some View {
         @Bindable var state = appState
 
-        return LazyVGrid(columns: [
-            GridItem(.flexible()),
-            GridItem(.flexible()),
-            GridItem(.flexible())
-        ], spacing: 24) {
-            ModuleCard(title: "Contacts", icon: "person.2", isEnabled: $state.isContactsEnabled) {
-                showingContactPicker = true
+        return VStack(spacing: 28) {
+            HStack {
+                ModuleCard(title: "Contacts", icon: "person.2", isEnabled: $state.isContactsEnabled) {
+                    showingContactPicker = true
+                }
+                Spacer()
+                ModuleCard(title: "Calendar", icon: "calendar", isEnabled: $state.isCalendarEnabled) {
+                    showingCalendarPicker = true
+                }
+                Spacer()
+                ModuleCard(title: "Tasks", icon: "checklist", isEnabled: $state.isTasksEnabled) {
+                    showingTaskPicker = true
+                }
             }
-            ModuleCard(title: "Calendar", icon: "calendar", isEnabled: $state.isCalendarEnabled) {
-                showingCalendarPicker = true
+            HStack {
+                ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: $state.isWeatherEnabled)
+                Spacer()
+                ModuleCard(title: "Maps", icon: "map", isEnabled: $state.isMapsEnabled) {
+                    showingMapInput = true
+                }
+                Spacer()
+                ModuleCard(title: "Photos", icon: "photo", isEnabled: $state.isPhotosEnabled) {
+                    showingPhotoPicker = true
+                }
             }
-            ModuleCard(title: "Tasks", icon: "checklist", isEnabled: $state.isTasksEnabled) {
-                showingTaskPicker = true
+            HStack {
+                ModuleCard(title: "Notes", icon: "note.text", isEnabled: $state.isNotesEnabled)
+                Spacer()
+                ModuleCard(title: "Paper App", icon: "scissors", isEnabled: $state.isPaperAppEnabled) {
+                    showingPaperAppPicker = true
+                }
+                Spacer()
+                ModuleCard(title: "Card Slot", icon: "creditcard", isEnabled: $state.isContactlessEnabled)
             }
-            ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: $state.isWeatherEnabled)
-            ModuleCard(title: "Maps", icon: "map", isEnabled: $state.isMapsEnabled) {
-                showingMapInput = true
-            }
-            ModuleCard(title: "Photos", icon: "photo", isEnabled: $state.isPhotosEnabled) {
-                showingPhotoPicker = true
-            }
-            ModuleCard(title: "Notes", icon: "note.text", isEnabled: $state.isNotesEnabled)
-            ModuleCard(title: "Paper App", icon: "scissors", isEnabled: $state.isPaperAppEnabled) {
-                showingPaperAppPicker = true
-            }
-            ModuleCard(title: "Card Slot", icon: "creditcard", isEnabled: $state.isContactlessEnabled)
         }
+        .padding(.horizontal, 16)
     }
 
     private var generateButton: some View {

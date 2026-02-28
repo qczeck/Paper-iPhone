@@ -7,47 +7,47 @@ struct ModuleCard: View {
     var action: (() -> Void)?
 
     var body: some View {
-        Button {
-            if isEnabled {
-                action?()
-            } else {
-                isEnabled = true
-                action?()
-            }
-        } label: {
-            VStack(spacing: 8) {
-                ZStack {
-                    Circle()
-                        .fill(isEnabled ? Color.primary : Color(.systemGray5))
-                        .frame(width: 56, height: 56)
+        VStack(spacing: 8) {
+            ZStack(alignment: .topTrailing) {
+                Circle()
+                    .fill(isEnabled ? Color.primary : Color(.systemGray5))
+                    .frame(width: 56, height: 56)
+                    .overlay {
+                        Image(systemName: icon)
+                            .font(.system(size: 22))
+                            .foregroundStyle(isEnabled ? Color(.systemBackground) : Color(.systemGray2))
+                    }
 
-                    Image(systemName: icon)
-                        .font(.system(size: 22))
-                        .foregroundStyle(isEnabled ? Color(.systemBackground) : Color(.systemGray2))
+                if isEnabled {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(.green)
+                        .background(Circle().fill(Color(.systemBackground)).padding(2))
+                        .offset(x: 4, y: -4)
+                        .allowsHitTesting(false)
                 }
-
-                Text(title)
-                    .font(.caption)
-                    .fontWeight(isEnabled ? .semibold : .regular)
-                    .foregroundStyle(isEnabled ? .primary : .secondary)
             }
+
+            Text(title)
+                .font(.caption)
+                .fontWeight(isEnabled ? .semibold : .regular)
+                .foregroundStyle(isEnabled ? .primary : .secondary)
         }
-        .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) {
+        .frame(minHeight: 80)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isEnabled.toggle()
             if isEnabled {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 16))
-                    .foregroundStyle(.green)
-                    .offset(x: 4, y: -4)
+                action?()
             }
         }
         .sensoryFeedback(.selection, trigger: isEnabled)
     }
 }
 
-#Preview {
+#Preview("Mixed States") {
     HStack(spacing: 24) {
-        ModuleCard(title: "Contacts", icon: "person.2", isEnabled: .constant(true))
+        ModuleCard(title: "Contacts", icon: "person.2", isEnabled: .constant(true)) { }
         ModuleCard(title: "Calendar", icon: "calendar", isEnabled: .constant(false))
         ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: .constant(true))
     }

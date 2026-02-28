@@ -97,19 +97,24 @@ final class TasksModule: PDFModule {
 
     func setupData() async {
         let store = EKEventStore()
+        let status = EKEventStore.authorizationStatus(for: .reminder)
+        guard status == .fullAccess || status == .authorized else { return }
+
         let calendars = store.calendars(for: .reminder)
             .filter { reminderListIDs.isEmpty || reminderListIDs.contains($0.calendarIdentifier) }
 
         guard !calendars.isEmpty else { return }
 
         let predicate = store.predicateForReminders(in: calendars)
-        let reminders = await withCheckedContinuation { continuation in
+
+        // Use withTaskGroup + timeout to avoid hanging if fetchReminders never calls back
+        let fetchedReminders: [EKReminder] = await withCheckedContinuation { continuation in
             store.fetchReminders(matching: predicate) { reminders in
                 continuation.resume(returning: reminders ?? [])
             }
         }
 
-        tasks = reminders
+        tasks = fetchedReminders
             .filter { !$0.isCompleted }
             .sorted { ($0.dueDateComponents?.date ?? .distantFuture) < ($1.dueDateComponents?.date ?? .distantFuture) }
             .map { reminder in

@@ -65,6 +65,9 @@ final class CalendarModule: PDFModule {
 
     func setupData() async {
         let store = EKEventStore()
+        let status = EKEventStore.authorizationStatus(for: .event)
+        guard status == .fullAccess || status == .authorized else { return }
+
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: Date())
         guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else { return }

@@ -19,13 +19,34 @@ final class PDFGenerator {
             )
         }
 
-        // Setup data for all modules concurrently
+        // Setup data for all modules concurrently with a timeout
         await withTaskGroup(of: Void.self) { group in
             for module in modules {
-                group.addTask { await module.setupData() }
+                group.addTask {
+                    // 10 second timeout per module
+                    try? await withThrowingTaskGroup(of: Void.self) { inner in
+                        inner.addTask { await module.setupData() }
+                        inner.addTask {
+                            try await Task.sleep(for: .seconds(10))
+                            throw CancellationError()
+                        }
+                        try await inner.next()
+                        inner.cancelAll()
+                    }
+                }
             }
             if let mapModule {
-                group.addTask { await mapModule.setupData() }
+                group.addTask {
+                    try? await withThrowingTaskGroup(of: Void.self) { inner in
+                        inner.addTask { await mapModule.setupData() }
+                        inner.addTask {
+                            try await Task.sleep(for: .seconds(15))
+                            throw CancellationError()
+                        }
+                        try await inner.next()
+                        inner.cancelAll()
+                    }
+                }
             }
         }
 
