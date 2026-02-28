@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Paper Phone</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>PaperPhone</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Paper Phone needs full access to your calendars to include today's events on your paper phone.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Paper Phone needs access to your calendars to include today's events on your paper phone.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Paper Phone needs access to your contacts so you can select favorite contacts to include.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Paper Phone uses your location to show local weather on your paper phone.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Paper Phone needs access to your photos so you can select a photo to include.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Paper Phone needs full access to your reminders to include tasks on your paper phone.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Paper Phone needs access to your reminders to include tasks on your paper phone.</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string></string>
+	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+</dict>
+</plist>

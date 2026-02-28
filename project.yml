@@ -1,0 +1,50 @@
+name: PaperPhone
+options:
+  bundleIdPrefix: com.qczeck
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+targets:
+  PaperPhone:
+    type: application
+    platform: iOS
+    sources:
+      - PaperPhone
+    settings:
+      base:
+        INFOPLIST_FILE: PaperPhone/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.qczeck.PaperPhone
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        DEVELOPMENT_TEAM: ""
+      configs:
+        debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+    entitlements:
+      path: PaperPhone/PaperPhone.entitlements
+      properties:
+        com.apple.developer.weatherkit: true
+    info:
+      path: PaperPhone/Info.plist
+      properties:
+        CFBundleDisplayName: Paper Phone
+        CFBundleName: PaperPhone
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCalendarsUsageDescription: "Paper Phone needs access to your calendars to include today's events on your paper phone."
+        NSContactsUsageDescription: "Paper Phone needs access to your contacts so you can select favorite contacts to include."
+        NSRemindersUsageDescription: "Paper Phone needs access to your reminders to include tasks on your paper phone."
+        NSLocationWhenInUseUsageDescription: "Paper Phone uses your location to show local weather on your paper phone."
+        NSPhotoLibraryUsageDescription: "Paper Phone needs access to your photos so you can select a photo to include."
+        NSCalendarsFullAccessUsageDescription: "Paper Phone needs full access to your calendars to include today's events on your paper phone."
+        NSRemindersFullAccessUsageDescription: "Paper Phone needs full access to your reminders to include tasks on your paper phone."
