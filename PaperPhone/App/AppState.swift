@@ -33,6 +33,9 @@ final class AppState {
     var mapOriginText: String = ""
     var mapDestinationText: String = ""
 
+    // MARK: - Location
+    let locationService = LocationService()
+
     // MARK: - Generated PDF
     var generatedPDFData: Data?
     var isGeneratingPDF = false

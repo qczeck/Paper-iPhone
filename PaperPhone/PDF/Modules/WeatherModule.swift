@@ -1,11 +1,15 @@
 import UIKit
-import WeatherKit
 import CoreLocation
 
 final class WeatherModule: PDFModule {
     let isRotated = false
+    private let location: CLLocation?
 
     private var slots: [WeatherSlot] = []
+
+    init(location: CLLocation?) {
+        self.location = location
+    }
 
     func draw(in rect: CGRect, context: CGContext) {
         var y = rect.minY
@@ -50,97 +54,102 @@ final class WeatherModule: PDFModule {
             .foregroundColor: UIColor.darkGray
         ]
 
-        let slotHeight = min(70.0, (rect.height - (y - rect.minY)) / CGFloat(slots.count))
-
         for slot in slots {
-            guard y + slotHeight <= rect.maxY else { break }
+            guard y + 30 <= rect.maxY else { break }
 
             // Time label
             (slot.label as NSString).draw(at: CGPoint(x: rect.minX, y: y), withAttributes: labelAttrs)
             y += PDFLayout.bodyFontSize + 2
 
-            // Weather icon (SF Symbol rendered as image)
-            if let iconImage = UIImage(systemName: slot.iconName)?.withTintColor(.black, renderingMode: .alwaysOriginal) {
-                let iconSize: CGFloat = 20
-                let iconRect = CGRect(x: rect.minX, y: y, width: iconSize, height: iconSize)
-                iconImage.draw(in: iconRect)
-
-                // Temperature next to icon
-                let tempText = "\(slot.temperature)°"
-                (tempText as NSString).draw(at: CGPoint(x: rect.minX + iconSize + 6, y: y + 2), withAttributes: tempAttrs)
-
-                y += iconSize + 2
-            }
-
-            // Description
-            (slot.description as NSString).draw(at: CGPoint(x: rect.minX, y: y), withAttributes: descAttrs)
+            // Temperature
+            let tempText = "\(slot.temperature)° — \(slot.description)"
+            (tempText as NSString).draw(at: CGPoint(x: rect.minX, y: y), withAttributes: descAttrs)
             y += PDFLayout.captionFontSize + 12
         }
     }
 
     func setupData() async {
+        guard let location else {
+            slots = []
+            return
+        }
+
+        // Use Open-Meteo free API (no API key required)
+        let lat = location.coordinate.latitude
+        let lon = location.coordinate.longitude
+        let urlString = "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&hourly=temperature_2m,weathercode&timezone=auto&forecast_days=1"
+
+        guard let url = URL(string: urlString) else {
+            slots = []
+            return
+        }
+
         do {
-            let locationManager = CLLocationManager()
-            guard let location = locationManager.location else {
-                slots = sampleSlots()
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let hourly = json["hourly"] as? [String: Any],
+                  let times = hourly["time"] as? [String],
+                  let temps = hourly["temperature_2m"] as? [Double],
+                  let codes = hourly["weathercode"] as? [Int] else {
+                slots = []
                 return
             }
-            let weather = try await WeatherService.shared.weather(for: location)
-            let hourly = weather.hourlyForecast.forecast
-
-            let calendar = Calendar.current
-            let now = Date()
-            let today = calendar.startOfDay(for: now)
 
             let targetHours = [
-                (label: "Morning", hour: 9),
-                (label: "Afternoon", hour: 13),
-                (label: "Evening", hour: 18)
+                (label: "Morning", hour: "09:00"),
+                (label: "Afternoon", hour: "13:00"),
+                (label: "Evening", hour: "18:00")
             ]
 
             slots = targetHours.compactMap { target in
-                guard let targetDate = calendar.date(bySettingHour: target.hour, minute: 0, second: 0, of: today) else {
+                guard let index = times.firstIndex(where: { $0.hasSuffix("T\(target.hour)") }),
+                      index < temps.count, index < codes.count else {
                     return nil
                 }
-                // Find nearest forecast
-                let nearest = hourly.min { abs($0.date.timeIntervalSince(targetDate)) < abs($1.date.timeIntervalSince(targetDate)) }
-                guard let forecast = nearest else { return nil }
-
                 return WeatherSlot(
                     label: target.label,
-                    time: String(format: "%02d:00", target.hour),
-                    temperature: Int(forecast.temperature.value),
-                    description: forecast.condition.description,
-                    iconName: weatherIconName(for: forecast.condition)
+                    time: target.hour,
+                    temperature: Int(temps[index].rounded()),
+                    description: weatherDescription(for: codes[index]),
+                    iconName: weatherIconName(for: codes[index])
                 )
             }
         } catch {
-            slots = sampleSlots()
+            slots = []
         }
     }
 
-    private func sampleSlots() -> [WeatherSlot] {
-        [
-            WeatherSlot(label: "Morning", time: "09:00", temperature: 0, description: "No data", iconName: "questionmark"),
-            WeatherSlot(label: "Afternoon", time: "13:00", temperature: 0, description: "No data", iconName: "questionmark"),
-            WeatherSlot(label: "Evening", time: "18:00", temperature: 0, description: "No data", iconName: "questionmark")
-        ]
+    private func weatherDescription(for code: Int) -> String {
+        switch code {
+        case 0: return "Clear sky"
+        case 1: return "Mainly clear"
+        case 2: return "Partly cloudy"
+        case 3: return "Overcast"
+        case 45, 48: return "Foggy"
+        case 51, 53, 55: return "Drizzle"
+        case 61, 63, 65: return "Rain"
+        case 66, 67: return "Freezing rain"
+        case 71, 73, 75: return "Snowfall"
+        case 77: return "Snow grains"
+        case 80, 81, 82: return "Rain showers"
+        case 85, 86: return "Snow showers"
+        case 95: return "Thunderstorm"
+        case 96, 99: return "Thunderstorm w/ hail"
+        default: return "Unknown"
+        }
     }
 
-    private func weatherIconName(for condition: WeatherCondition) -> String {
-        switch condition {
-        case .clear: return "sun.max"
-        case .cloudy: return "cloud"
-        case .mostlyClear: return "sun.max"
-        case .mostlyCloudy: return "cloud.sun"
-        case .partlyCloudy: return "cloud.sun"
-        case .rain, .heavyRain: return "cloud.rain"
-        case .drizzle: return "cloud.drizzle"
-        case .snow, .heavySnow: return "cloud.snow"
-        case .sleet: return "cloud.sleet"
-        case .thunderstorms: return "cloud.bolt"
-        case .windy: return "wind"
-        case .foggy, .haze: return "cloud.fog"
+    private func weatherIconName(for code: Int) -> String {
+        switch code {
+        case 0, 1: return "sun.max"
+        case 2: return "cloud.sun"
+        case 3: return "cloud"
+        case 45, 48: return "cloud.fog"
+        case 51, 53, 55: return "cloud.drizzle"
+        case 61, 63, 65, 80, 81, 82: return "cloud.rain"
+        case 66, 67: return "cloud.sleet"
+        case 71, 73, 75, 77, 85, 86: return "cloud.snow"
+        case 95, 96, 99: return "cloud.bolt"
         default: return "cloud"
         }
     }

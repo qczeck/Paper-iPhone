@@ -94,7 +94,9 @@ struct HomeView: View {
                 }
             }
             HStack {
-                ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: $state.isWeatherEnabled)
+                ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: $state.isWeatherEnabled) {
+                    appState.locationService.requestPermission()
+                }
                 Spacer()
                 ModuleCard(title: "Maps", icon: "map", isEnabled: $state.isMapsEnabled) {
                     showingMapInput = true

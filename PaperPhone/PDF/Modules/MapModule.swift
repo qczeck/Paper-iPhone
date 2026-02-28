@@ -92,14 +92,12 @@ final class MapModule: PDFModule {
 
         guard !originText.isEmpty, !destinationText.isEmpty else { return }
 
-        // Geocode both locations
-        let geocoder = CLGeocoder()
+        // Geocode locations sequentially — CLGeocoder can't handle concurrent requests
+        let originGeocoder = CLGeocoder()
+        let destGeocoder = CLGeocoder()
 
-        async let originPlacemark = geocoder.geocodeAddressString(originText)
-        async let destPlacemark = geocoder.geocodeAddressString(destinationText)
-
-        guard let originLocation = try? await originPlacemark.first?.location,
-              let destLocation = try? await destPlacemark.first?.location else {
+        guard let originLocation = try? await originGeocoder.geocodeAddressString(originText).first?.location,
+              let destLocation = try? await destGeocoder.geocodeAddressString(destinationText).first?.location else {
             return
         }
 
@@ -109,57 +107,73 @@ final class MapModule: PDFModule {
         request.destination = MKMapItem(placemark: MKPlacemark(coordinate: destLocation.coordinate))
         request.transportType = .automobile
 
-        if let response = try? await MKDirections(request: request).calculate(),
-           let route = response.routes.first {
-            let formatter = MKDistanceFormatter()
-            distanceText = formatter.string(fromDistance: route.distance)
+        guard let response = try? await MKDirections(request: request).calculate(),
+              let route = response.routes.first else {
+            return
+        }
 
-            let minutes = Int(route.expectedTravelTime / 60)
-            if minutes >= 60 {
-                durationText = "\(minutes / 60)h \(minutes % 60)min"
-            } else {
-                durationText = "\(minutes) min"
-            }
+        let formatter = MKDistanceFormatter()
+        distanceText = formatter.string(fromDistance: route.distance)
 
-            // Generate map snapshot
-            let options = MKMapSnapshotter.Options()
-            options.region = route.polyline.boundingMapRect.region
-            options.size = CGSize(width: 600, height: 400)
-            options.showsBuildings = false
+        let minutes = Int(route.expectedTravelTime / 60)
+        if minutes >= 60 {
+            durationText = "\(minutes / 60)h \(minutes % 60)min"
+        } else {
+            durationText = "\(minutes) min"
+        }
 
-            if let snapshot = try? await MKMapSnapshotter(options: options).start() {
-                // Draw route on snapshot
-                UIGraphicsBeginImageContextWithOptions(snapshot.image.size, true, snapshot.image.scale)
-                snapshot.image.draw(at: .zero)
+        // Generate map snapshot with a padded region around the route
+        let options = MKMapSnapshotter.Options()
+        let boundingRect = route.polyline.boundingMapRect
+        // Pad the region by 20% on each side for context
+        let paddedRect = boundingRect.insetBy(dx: -boundingRect.size.width * 0.2, dy: -boundingRect.size.height * 0.2)
+        options.region = MKCoordinateRegion(paddedRect)
+        options.size = CGSize(width: 600, height: 400)
+        options.showsBuildings = false
+        options.traitCollection = UITraitCollection(userInterfaceStyle: .light)
 
-                if let ctx = UIGraphicsGetCurrentContext() {
-                    ctx.setStrokeColor(UIColor.black.cgColor)
-                    ctx.setLineWidth(3)
-                    ctx.setLineCap(.round)
+        let snapshotter = MKMapSnapshotter(options: options)
+        let snapshot: MKMapSnapshotter.Snapshot
+        do {
+            snapshot = try await snapshotter.start()
+        } catch {
+            print("Map snapshot failed: \(error)")
+            return
+        }
 
-                    let points = route.polyline.points()
-                    for i in 0..<route.polyline.pointCount {
-                        let point = snapshot.point(for: points[i].coordinate)
-                        if i == 0 {
-                            ctx.move(to: point)
-                        } else {
-                            ctx.addLine(to: point)
-                        }
-                    }
-                    ctx.strokePath()
+        // Draw route overlay on snapshot (must be on main thread for UIKit drawing)
+        snapshotImage = await MainActor.run {
+            UIGraphicsBeginImageContextWithOptions(snapshot.image.size, true, snapshot.image.scale)
+            defer { UIGraphicsEndImageContext() }
 
-                    // Origin marker
-                    let originPoint = snapshot.point(for: originLocation.coordinate)
-                    drawMarker(at: originPoint, label: "A", context: ctx)
+            snapshot.image.draw(at: .zero)
 
-                    // Destination marker
-                    let destPoint = snapshot.point(for: destLocation.coordinate)
-                    drawMarker(at: destPoint, label: "B", context: ctx)
+            guard let ctx = UIGraphicsGetCurrentContext() else { return nil as UIImage? }
+
+            ctx.setStrokeColor(UIColor.black.cgColor)
+            ctx.setLineWidth(3)
+            ctx.setLineCap(.round)
+
+            let points = route.polyline.points()
+            for i in 0..<route.polyline.pointCount {
+                let point = snapshot.point(for: points[i].coordinate)
+                if i == 0 {
+                    ctx.move(to: point)
+                } else {
+                    ctx.addLine(to: point)
                 }
-
-                snapshotImage = UIGraphicsGetImageFromCurrentImageContext()
-                UIGraphicsEndImageContext()
             }
+            ctx.strokePath()
+
+            // Origin marker
+            let originPoint = snapshot.point(for: originLocation.coordinate)
+            drawMarker(at: originPoint, label: "A", context: ctx)
+
+            // Destination marker
+            let destPoint = snapshot.point(for: destLocation.coordinate)
+            drawMarker(at: destPoint, label: "B", context: ctx)
+
+            return UIGraphicsGetImageFromCurrentImageContext()
         }
     }
 
@@ -193,8 +207,3 @@ final class MapModule: PDFModule {
     }
 }
 
-private extension MKMapRect {
-    var region: MKCoordinateRegion {
-        MKCoordinateRegion(self)
-    }
-}

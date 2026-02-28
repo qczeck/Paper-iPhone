@@ -28,8 +28,6 @@ targets:
           SWIFT_OPTIMIZATION_LEVEL: "-O"
     entitlements:
       path: PaperPhone/PaperPhone.entitlements
-      properties:
-        com.apple.developer.weatherkit: true
     info:
       path: PaperPhone/Info.plist
       properties:
