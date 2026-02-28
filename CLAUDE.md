@@ -169,55 +169,54 @@ The printed sheet folds accordion-style into a pocket booklet. Each panel become
 - [x] Create CLAUDE.md plan
 - [x] Initial commit
 
-### Phase 1: Core App Shell
-- [ ] Create SwiftUI app entry point
-- [ ] Build HomeView with module grid (9 toggleable cards)
-- [ ] Implement AppState (@Observable) for module selection
-- [ ] Add navigation structure
-- [ ] Build ModuleCard component (toggleable, with icon and label)
-- [ ] Settings screen (user name input)
-- [ ] Onboarding flow (name entry, permissions explanation)
+### Phase 1: Core App Shell ✅
+- [x] Create SwiftUI app entry point
+- [x] Build HomeView with module grid (9 toggleable cards)
+- [x] Implement AppState (@Observable) for module selection
+- [x] Add navigation structure
+- [x] Build ModuleCard component (toggleable, with icon and label)
+- [x] Settings screen (user name input)
+- [x] Onboarding flow (name entry, permissions explanation)
 
-### Phase 2: Data Services
-- [ ] CalendarService — request permission, fetch today's events via EventKit
-- [ ] ContactsService — request permission, fetch contacts via Contacts framework
-- [ ] RemindersService — request permission, fetch reminders via EventKit
-- [ ] WeatherService — fetch forecast via WeatherKit
-- [ ] LocationService — current location via Core Location
-- [ ] MapSnapshotService — generate static map via MKMapSnapshotter
-- [ ] PhotoService — photo picker integration
+### Phase 2: Data Services ✅ (integrated into modules)
+- [x] CalendarService — EventKit access in CalendarModule.setupData()
+- [x] ContactsService — Contacts framework in ContactPickerView
+- [x] RemindersService — EventKit reminders in TasksModule.setupData()
+- [x] WeatherService — WeatherKit in WeatherModule.setupData()
+- [x] LocationService — CLLocationManager in WeatherModule
+- [x] MapSnapshotService — MKMapSnapshotter in MapModule.setupData()
+- [x] PhotoService — PhotosPicker in PhotoPickerView
 
-### Phase 3: Module Selection UIs
-- [ ] CalendarPickerView — select which calendars to include
-- [ ] ContactPickerView — search and select favorite contacts
-- [ ] TaskPickerView — select reminder lists
-- [ ] MapInputView — enter origin and destination
-- [ ] PhotoPickerView — select a photo from library
-- [ ] PaperAppPickerView — browse and select paper app
+### Phase 3: Module Selection UIs ✅
+- [x] CalendarPickerView — select which calendars to include
+- [x] ContactPickerView — search and select favorite contacts
+- [x] TaskPickerView — select reminder lists
+- [x] MapInputView — enter origin and destination
+- [x] PhotoPickerView — select a photo from library
+- [x] PaperAppPickerView — browse and select paper app
 
-### Phase 4: PDF Generation Engine
-- [ ] Define PDFModule protocol (draw, isRotated, setupData)
-- [ ] Implement PDFLayout constants (A4, margins, grid positions)
-- [ ] Implement PDFGenerator (orchestrate modules → PDF pages)
-- [ ] Implement each module's PDF rendering:
-  - [ ] FrontModule (name + date)
-  - [ ] CalendarModule (events list)
-  - [ ] ContactsModule (names + phone numbers)
-  - [ ] TasksModule (checklist with checkboxes)
-  - [ ] WeatherModule (forecast slots with icons)
-  - [ ] MapModule (static map image)
-  - [ ] PhotoModule (grayscale photo)
-  - [ ] NotesModule (dot grid)
-  - [ ] PaperAppModule (artwork from assets)
-  - [ ] PlaceholderModule (empty dot grid for deselected)
-- [ ] Add folding guide markers
-- [ ] Contactless card slot rendering (dashed lines)
+### Phase 4: PDF Generation Engine ✅
+- [x] Define PDFModule protocol (draw, isRotated, setupData)
+- [x] Implement PDFLayout constants (A4, margins, grid positions)
+- [x] Implement PDFGenerator (orchestrate modules → PDF pages)
+- [x] Implement each module's PDF rendering:
+  - [x] FrontModule (name + date)
+  - [x] CalendarModule (events list)
+  - [x] ContactsModule (names + phone numbers)
+  - [x] TasksModule (checklist with checkboxes)
+  - [x] WeatherModule (forecast slots with icons)
+  - [x] MapModule (static map image with route overlay)
+  - [x] PhotoModule (grayscale photo)
+  - [x] NotesModule (dot grid)
+  - [x] PaperAppModule (artwork from assets)
+  - [x] PlaceholderModule (empty dot grid for deselected)
+- [x] Add folding guide markers
+- [x] Contactless card slot rendering (dashed lines)
 
-### Phase 5: Preview & Print
-- [ ] PDFPreviewView — render PDF pages in a scrollable preview
-- [ ] Print via UIPrintInteractionController (AirPrint)
-- [ ] Save as PDF to Files app (UIDocumentPickerViewController)
-- [ ] Share sheet integration
+### Phase 5: Preview & Print ✅
+- [x] PDFPreviewView — render PDF pages with PDFKit
+- [x] Print via UIPrintInteractionController (AirPrint)
+- [x] Share sheet integration (UIActivityViewController)
 
 ### Phase 6: Polish & Paper Apps
 - [ ] Paper app artwork assets (origami, recipes, etc.)
