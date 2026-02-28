@@ -119,3 +119,13 @@ struct ContactPickerView: View {
         }
     }
 }
+
+#Preview("With Contacts") {
+    ContactPickerView()
+        .environment(AppState.preview)
+}
+
+#Preview("Empty") {
+    ContactPickerView()
+        .environment(AppState())
+}

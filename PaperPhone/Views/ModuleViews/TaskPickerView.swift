@@ -84,3 +84,8 @@ struct TaskPickerView: View {
         }
     }
 }
+
+#Preview {
+    TaskPickerView()
+        .environment(AppState.preview)
+}

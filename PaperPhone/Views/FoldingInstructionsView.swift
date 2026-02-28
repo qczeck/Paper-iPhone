@@ -89,3 +89,7 @@ struct FoldingInstructionsView: View {
         }
     }
 }
+
+#Preview {
+    FoldingInstructionsView()
+}

@@ -69,3 +69,8 @@ struct PhotoPickerView: View {
         }
     }
 }
+
+#Preview {
+    PhotoPickerView()
+        .environment(AppState.preview)
+}

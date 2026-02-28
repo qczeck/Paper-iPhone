@@ -44,3 +44,12 @@ struct ModuleCard: View {
         .sensoryFeedback(.selection, trigger: isEnabled)
     }
 }
+
+#Preview {
+    HStack(spacing: 24) {
+        ModuleCard(title: "Contacts", icon: "person.2", isEnabled: .constant(true))
+        ModuleCard(title: "Calendar", icon: "calendar", isEnabled: .constant(false))
+        ModuleCard(title: "Weather", icon: "cloud.sun", isEnabled: .constant(true))
+    }
+    .padding()
+}

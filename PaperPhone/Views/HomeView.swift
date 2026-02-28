@@ -131,3 +131,8 @@ struct HomeView: View {
         return formatter.string(from: Date())
     }
 }
+
+#Preview {
+    HomeView()
+        .environment(AppState.preview)
+}

@@ -113,3 +113,8 @@ struct ShareSheet: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
+
+#Preview {
+    PreviewView()
+        .environment(AppState.preview)
+}

@@ -54,3 +54,8 @@ struct PaperAppPickerView: View {
         }
     }
 }
+
+#Preview {
+    PaperAppPickerView()
+        .environment(AppState.preview)
+}

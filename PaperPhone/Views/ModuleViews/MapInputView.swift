@@ -42,3 +42,8 @@ struct MapInputView: View {
         }
     }
 }
+
+#Preview {
+    MapInputView()
+        .environment(AppState.preview)
+}

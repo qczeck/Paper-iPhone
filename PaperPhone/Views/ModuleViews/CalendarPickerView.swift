@@ -87,3 +87,8 @@ struct CalendarPickerView: View {
         }
     }
 }
+
+#Preview {
+    CalendarPickerView()
+        .environment(AppState.preview)
+}

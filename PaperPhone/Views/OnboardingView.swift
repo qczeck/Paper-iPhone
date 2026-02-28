@@ -55,3 +55,8 @@ struct OnboardingView: View {
         .padding()
     }
 }
+
+#Preview {
+    OnboardingView()
+        .environment(AppState())
+}

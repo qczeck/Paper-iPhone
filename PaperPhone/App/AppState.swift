@@ -48,4 +48,21 @@ final class AppState {
         self.userName = UserDefaults.standard.string(forKey: "userName") ?? ""
         self.hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
     }
+
+    /// Preview instance with sample data for SwiftUI previews.
+    static var preview: AppState {
+        let state = AppState()
+        state.userName = "Maciek"
+        state.hasCompletedOnboarding = true
+        state.isCalendarEnabled = true
+        state.isContactsEnabled = true
+        state.isNotesEnabled = true
+        state.isWeatherEnabled = true
+        state.selectedContacts = [
+            ContactItem(fullName: "John Appleseed", phoneNumber: "+1 (555) 012-3456"),
+            ContactItem(fullName: "Kate Bell", phoneNumber: "+1 (555) 564-8583"),
+            ContactItem(fullName: "Daniel Higgins", phoneNumber: "+1 (555) 478-7672")
+        ]
+        return state
+    }
 }
